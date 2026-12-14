@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="A lightweight personal expense and savings tracker.">
+<title>MONEY OS</title>
+<style>
+:root{--bg:#090e1b;--panel:#111a2d;--panel2:#172239;--line:#26334d;--text:#edf3ff;--muted:#91a0ba;--green:#39d98a;--red:#ff6b78;--amber:#f6bd60;--blue:#78a9ff;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#121d34 0%,var(--bg) 48%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:1100px;margin:auto;padding:20px 16px 100px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#37d994,#138b69);display:grid;place-items:center;color:#06150f;font-weight:900;font-size:20px}.brand h1{font-size:19px;letter-spacing:2px;margin:0}.brand p{margin:1px 0 0;color:var(--muted);font-size:11px;letter-spacing:1.5px}.month-select{max-width:175px}
+nav{display:flex;gap:7px;overflow:auto;padding:5px 0 15px;margin-bottom:8px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 13px;border-radius:12px;white-space:nowrap;font-size:13px}.tab.active{background:#1b3150;border-color:#42618a;color:#fff}
+h2{font-size:20px;margin:8px 0 4px}h3{font-size:15px;margin:0 0 12px}.sub{color:var(--muted);margin:0 0 18px;font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,var(--panel),#0f1728);border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-width:0}.metric-label{font-size:12px;color:var(--muted);margin-bottom:7px}.metric{font-size:clamp(19px,3vw,27px);font-weight:750;letter-spacing:-.5px;overflow-wrap:anywhere}.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--amber)}.blue{color:var(--blue)}.small{font-size:12px;color:var(--muted)}.section-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px;margin-top:12px}.progress{height:9px;background:#253149;border-radius:99px;overflow:hidden;margin:9px 0 5px}.progress span{display:block;height:100%;background:linear-gradient(90deg,#1aa879,var(--green));border-radius:99px;width:0}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.stack{display:grid;gap:10px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 13px;border-radius:11px}.btn.primary{background:var(--green);border-color:var(--green);color:#06150f;font-weight:750}.btn.danger{color:var(--red)}.btn.ghost{background:transparent}.btn:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.field{display:grid;gap:6px;margin-bottom:12px}.field label{font-size:12px;color:var(--muted)}input,select,textarea{width:100%;background:#0b1323;border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--text);outline:none}input:focus,select:focus,textarea:focus{border-color:#638fc8}input[type=checkbox]{width:auto;accent-color:var(--green)}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.form-grid .field{margin:0}.form-actions{display:flex;gap:8px;margin-top:13px}
+.list{display:grid;gap:8px}.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;background:#0d1627;border:1px solid #202d44;border-radius:12px}.item-main{min-width:0}.item-title{font-weight:650;overflow-wrap:anywhere}.item-meta{font-size:12px;color:var(--muted);margin-top:3px}.item-end{text-align:right;white-space:nowrap}.item-end strong{display:block}.pill{font-size:11px;padding:4px 8px;border-radius:99px;background:#1d2a40;color:var(--muted);display:inline-block}.empty{padding:25px 12px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.bar-list{display:grid;gap:12px}.bar-row{display:grid;grid-template-columns:95px 1fr auto;align-items:center;gap:9px;font-size:12px}.bar-track{height:9px;background:#253149;border-radius:99px;overflow:hidden}.bar-track span{height:100%;display:block;background:var(--blue);border-radius:99px}
+.hidden{display:none!important}.view{animation:fade .16s ease}@keyframes fade{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
+footer{text-align:center;color:#62718a;font-size:11px;margin-top:26px}.notice{border:1px solid #65512a;background:#2a2418;color:#f6d69a;border-radius:12px;padding:11px 13px;font-size:12px;margin-bottom:12px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.section-grid{grid-template-columns:1fr}.app{padding:15px 12px 95px}.card{padding:14px}.brand h1{font-size:17px}}
+@media(max-width:390px){.metric{font-size:19px}.form-grid{grid-template-columns:1fr}.month-select{max-width:145px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">M</div><div><h1>MONEY OS</h1><p>TRACK · CONTROL · ACCUMULATE</p></div></div>
+ <input class="month-select" type="month" id="monthPicker" aria-label="Selected month">
+</header>
+<nav id="nav">
+ <button class="tab active" data-view="dashboard">Overview</button>
+ <button class="tab" data-view="expenses">Expenses</button>
+ <button class="tab" data-view="reports">Reports</button>
+ <button class="tab" data-view="savings">Savings</button>
+ <button class="tab" data-view="wishlist">Wishlist</button>
+ <button class="tab" data-view="settings">Settings</button>
+</nav>
+
+<main>
+<section class="view" id="dashboard">
+ <h2>Financial overview</h2><p class="sub" id="dashSubtitle">Your money, at a glance.</p>
+ <div class="grid">
+  <div class="card"><div class="metric-label">Monthly income</div><div class="metric" id="mIncome">₹0</div><div class="small" id="incomeNote">Default salary</div></div>
+  <div class="card"><div class="metric-label">Expenses this month</div><div class="metric red" id="mExpenses">₹0</div><div class="small" id="expenseCount">0 transactions</div></div>
+  <div class="card"><div class="metric-label">Available balance</div><div class="metric green" id="mBalance">₹0</div><div class="small">After expenses and savings transfers</div></div>
+  <div class="card"><div class="metric-label">Saved this month</div><div class="metric" id="mSaved">₹0</div><div class="small" id="savingNote">Monthly target: ₹0</div></div>
+ </div>
+ <div class="section-grid">
+  <div class="card">
+   <div class="row"><h3>Weekly spending</h3><span class="pill" id="weekRange">This month</span></div>
+   <div class="bar-list" id="weeklyBars"></div>
+   <p class="small" id="weeklyTotal"></p>
+  </div>
+  <div class="card">
+   <h3>Monthly savings goal</h3><div class="row"><strong id="dashMonthlySaved">₹0</strong><span class="small" id="dashMonthlyTarget">of ₹0</span></div>
+   <div class="progress"><span id="dashMonthlyProgress"></span></div>
+   <h3 style="margin-top:20px">Long-term savings</h3><div class="row"><strong id="dashLongSaved">₹0</strong><span class="small" id="dashLongTarget">of ₹0</span></div>
+   <div class="progress"><span id="dashLongProgress"></span></div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <div class="row"><h3>Recent expenses</h3><button class="btn ghost" data-goto="expenses">View all</button></div>
+  <div class="list" id="recentExpenses"></div>
+ </div>
+</section>
+
+<section class="view hidden" id="expenses">
+ <h2>Daily expenses</h2><p class="sub">Record spending as it happens. You can edit or remove entries later.</p>
+ <div class="card">
+  <h3 id="expenseFormTitle">Add an expense</h3>
+  <form id="expenseForm">
+   <input type="hidden" id="expenseId">
+   <div class="form-grid">
+    <div class="field"><label for="expenseAmount">Amount (₹)</label><input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="e.g. 150" required></div>
+    <div class="field"><label for="expenseDate">Date</label><input id="expenseDate" type="date" required></div>
+    <div class="field"><label for="expenseName">Description</label><input id="expenseName" maxlength="70" placeholder="e.g. Lunch" required></div>
+    <div class="field"><label for="expenseCategory">Category</label><select id="expenseCategory"><option>Food</option><option>Transport</option><option>Bills</option><option>Shopping</option><option>Education</option><option>Health</option><option>Entertainment</option><option>Other</option></select></div>
+   </div>
+   <div class="form-actions"><button class="btn primary" type="submit" id="expenseSubmit">Add expense</button><button class="btn hidden" type="button" id="expenseCancel">Cancel edit</button></div>
+  </form>
+ </div>
+ <div class="row" style="margin:18px 0 10px"><h3 style="margin:0">Transactions</h3><span class="small" id="expenseListTotal"></span></div>
+ <div class="list" id="expenseList"></div>
+</section>
+
+<section class="view hidden" id="reports">
+ <h2>Reports</h2><p class="sub">Weekly and monthly spending summaries. Weeks run Monday to Sunday.</p>
+ <div class="grid">
+  <div class="card"><div class="metric-label">Selected month total</div><div class="metric red" id="reportMonthTotal">₹0</div></div>
+  <div class="card"><div class="metric-label">Average per week</div><div class="metric" id="reportWeekAvg">₹0</div></div>
+  <div class="card"><div class="metric-label">Highest spending week</div><div class="metric" id="reportHighest">₹0</div></div>
+  <div class="card"><div class="metric-label">Transactions</div><div class="metric" id="reportCount">0</div></div>
+ </div>
+ <div class="card" style="margin-top:12px"><h3>Weekly breakdown</h3><div class="list" id="weeklyReport"></div></div>
+ <div class="card" style="margin-top:12px"><h3>Category breakdown</h3><div class="bar-list" id="categoryReport"></div></div>
+ <div class="card" style="margin-top:12px"><h3>Monthly account</h3><div class="list" id="monthlyAccount"></div></div>
+</section>
+
+<section class="view hidden" id="savings">
+ <h2>Savings</h2><p class="sub">Track the money you deliberately set aside. A savings transfer reduces your available balance.</p>
+ <div class="section-grid">
+  <div class="card">
+   <h3>Monthly savings target</h3>
+   <div class="metric green" id="monthlySavedBig">₹0</div><div class="small" id="monthlyTargetText">of ₹0 saved this month</div>
+   <div class="progress"><span id="monthlySavingProgress"></span></div>
+   <form id="monthlyTargetForm" style="margin-top:14px"><div class="field"><label for="monthlyTarget">Target for selected month (₹)</label><input id="monthlyTarget" type="number" min="0" step="0.01" placeholder="e.g. 5000"></div><button class="btn" type="submit">Save monthly target</button></form>
+  </div>
+  <div class="card">
+   <h3>Long-term savings target</h3>
+   <div class="metric green" id="longSavedBig">₹0</div><div class="small" id="longTargetText">of ₹0 accumulated</div>
+   <div class="progress"><span id="longSavingProgress"></span></div>
+   <form id="longTargetForm" style="margin-top:14px"><div class="field"><label for="longTarget">Long-term target (₹)</label><input id="longTarget" type="number" min="0" step="0.01" placeholder="e.g. 50000"></div><button class="btn" type="submit">Save long-term target</button></form>
+  </div>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <h3>Record a savings transfer</h3>
+  <form id="savingForm"><div class="form-grid">
+   <div class="field"><label for="savingAmount">Amount (₹)</label><input id="savingAmount" type="number" min="0.01" step="0.01" required></div>
+   <div class="field"><label for="savingDate">Date</label><input id="savingDate" type="date" required></div>
+   <div class="field"><label for="savingNoteInput">Note</label><input id="savingNoteInput" maxlength="70" placeholder="e.g. Monthly savings"></div>
+  </div><div class="form-actions"><button class="btn primary">Record transfer</button></div></form>
+ </div>
+ <div class="card" style="margin-top:12px"><h3>Savings transfers</h3><div class="list" id="savingList"></div></div>
+</section>
+
+<section class="view hidden" id="wishlist">
+ <h2>Wishlist</h2><p class="sub">Keep track of what you want, what it costs, and what you have already bought.</p>
+ <div class="card"><h3 id="wishFormTitle">Add to wishlist</h3>
+  <form id="wishForm"><input type="hidden" id="wishId"><div class="form-grid">
+   <div class="field"><label for="wishName">Item name</label><input id="wishName" maxlength="70" placeholder="e.g. Headphones" required></div>
+   <div class="field"><label for="wishPrice">Estimated price (₹)</label><input id="wishPrice" type="number" min="0" step="0.01" required></div>
+   <div class="field"><label for="wishPriority">Priority</label><select id="wishPriority"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+   <div class="field"><label for="wishStatus">Status</label><select id="wishStatus"><option value="wanted">Want to buy</option><option value="bought">Purchased</option></select></div>
+  </div><div class="form-actions"><button class="btn primary" id="wishSubmit">Add item</button><button class="btn hidden" type="button" id="wishCancel">Cancel edit</button></div></form>
+ </div>
+ <div class="row" style="margin:18px 0 10px"><h3 style="margin:0">Your list</h3><span class="small" id="wishTotal"></span></div><div class="list" id="wishList"></div>
+</section>
+
+<section class="view hidden" id="settings">
+ <h2>Settings</h2><p class="sub">Set your default income and choose how monthly balances work.</p>
+ <div class="card">
+  <h3>Salary settings</h3>
+  <form id="salaryForm"><div class="field"><label for="defaultSalary">Default monthly salary (₹)</label><input id="defaultSalary" type="number" min="0" step="0.01" placeholder="e.g. 30000"></div><button class="btn primary">Save default salary</button></form>
+  <div style="height:1px;background:var(--line);margin:18px 0"></div>
+  <h3>Selected month's income</h3><p class="small">The default salary is used unless you enter a different income for this month. Past months keep their saved income.</p>
+  <form id="incomeForm"><div class="field"><label for="monthIncome">Income for <span id="incomeMonthLabel"></span> (₹)</label><input id="monthIncome" type="number" min="0" step="0.01" placeholder="Leave blank to use default"></div><div class="actions"><button class="btn">Save monthly income</button><button class="btn ghost" type="button" id="clearIncome">Use default salary</button></div></form>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <h3>Tracking start month</h3><p class="small">The first month to include in your records. This prevents carry-forward mode from inventing balances for months before you started tracking.</p>
+  <form id="startMonthForm"><div class="field"><label for="trackingStartMonth">Start month</label><input id="trackingStartMonth" type="month" required></div><button class="btn">Save start month</button></form>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <h3>Monthly balance method</h3>
+  <p class="small">Carry forward adds the previous month's closing available balance to the next month. Monthly reset starts each month with its own income. This setting applies going forward when a month has no manually saved opening balance.</p>
+  <div class="field"><label for="balanceMode">Balance method</label><select id="balanceMode"><option value="carry">Carry forward</option><option value="reset">Monthly reset</option></select></div>
+  <button class="btn" id="saveMode">Save balance method</button>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <h3>Data and backup</h3><p class="small">Your records stay in this browser on this device. Export a backup regularly, especially before clearing browser data.</p>
+  <div class="actions"><button class="btn" id="exportData">Export backup</button><label class="btn" for="importFile">Import backup</label><input class="hidden" id="importFile" type="file" accept="application/json"><button class="btn danger" id="resetData">Reset all data</button></div>
+ </div>
+</section>
+</main>
+<footer>MONEY OS · Your data stays on this device · v1.0</footer>
+</div>
+<script>
+(() => {
+const KEY='money-os-save-v1';
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const monthNow=()=>today().slice(0,7);
+const money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const num=v=>Math.max(0,Number(v)||0);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const monthLabel=m=>new Date(m+'-02T00:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+const dateLabel=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data=load();
+let selectedMonth=monthNow();
+function blank(){return {version:1,defaultSalary:0,monthlyIncome:{},monthlyTargets:{},longTarget:0,balanceMode:'reset',trackingStartMonth:monthNow(),expenses:[],savings:[],wishlist:[]};}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));return x&&Array.isArray(x.expenses)?{...blank(),...x}:blank()}catch{return blank()}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));}
+function monthOf(d){return d.slice(0,7)}
+function expensesFor(m){return data.expenses.filter(x=>monthOf(x.date)===m)}
+function savingsFor(m){return data.savings.filter(x=>monthOf(x.date)===m)}
+function incomeFor(m){return Object.prototype.hasOwnProperty.call(data.monthlyIncome,m)?num(data.monthlyIncome[m]):num(data.defaultSalary)}
+function sum(arr){return arr.reduce((s,x)=>s+num(x.amount),0)}
+function monthlyStats(m){const ex=expensesFor(m),sv=savingsFor(m),income=incomeFor(m),spent=sum(ex),saved=sum(sv);return {ex,sv,income,spent,saved,closing:income-spent-saved}}
+function previousMonth(m){let [y,mo]=m.split('-').map(Number);let d=new Date(y,mo-2,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function nextMonth(m){let [y,mo]=m.split('-').map(Number);let d=new Date(y,mo,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function openingFor(m){
+ if(data.balanceMode!=='carry')return 0;
+ const start=data.trackingStartMonth||monthNow();
+ if(m<=start)return 0;
+ let balance=0,cur=start,guard=0;
+ while(cur<m&&guard++<240){
+  const s=monthlyStats(cur);
+  balance+=s.income-s.spent-s.saved;
+  cur=nextMonth(cur);
+ }
+ return balance;
+}
+function monthBalance(m){const s=monthlyStats(m),opening=openingFor(m);return {...s,opening,available:opening+s.income-s.spent-s.saved}}
+function fmtRange(a,b){return dateLabel(a)+' – '+dateLabel(b)}
+function mondayOf(d){let x=new Date(d+'T00:00:00');let day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function weeklyGroups(m){
+ const [y,mo]=m.split('-').map(Number),first=new Date(y,mo-1,1),last=new Date(y,mo,0);
+ let start=mondayOf(iso(first)),out=[];
+ while(start<=last){let end=new Date(start);end.setDate(end.getDate()+6);
+  const a=iso(start),b=iso(end),monthStart=iso(first),monthEnd=iso(last);
+  const from=a<monthStart?monthStart:a,to=b>monthEnd?monthEnd:b;
+  const items=data.expenses.filter(e=>e.date>=from&&e.date<=to);
+  out.push({from,to,total:sum(items),count:items.length,items});
+  start.setDate(start.getDate()+7);
+ }
+ return out;
+}
+function pct(a,b){return b>0?Math.min(100,a/b*100):0}
+function setWidth(id,p){$(id).style.width=pct(p.value,p.target)+'%'}
+function setText(id,v){$(id).textContent=v}
+function show(view){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==view));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===view));}
+function expenseItem(x){return `<div class="item"><div class="item-main"><div class="item-title">${escapeHTML(x.name)}</div><div class="item-meta">${escapeHTML(x.category)} · ${dateLabel(x.date)}</div></div><div class="item-end"><strong class="red">${money(x.amount)}</strong><div class="actions" style="justify-content:flex-end;margin-top:5px"><button class="btn" data-edit-exp="${x.id}">Edit</button><button class="btn danger" data-del-exp="${x.id}">Delete</button></div></div></div>`}
+function renderDashboard(){
+ const s=monthBalance(selectedMonth),target=num(data.monthlyTargets[selectedMonth]),long=sum(data.savings),lt=num(data.longTarget);
+ setText('dashSubtitle',monthLabel(selectedMonth)+' · '+(data.balanceMode==='carry'?'Carry-forward mode':'Monthly reset mode'));
+ setText('mIncome',money(s.income));setText('incomeNote',Object.hasOwn(data.monthlyIncome,selectedMonth)?'Custom monthly income':'Default salary');
+ setText('mExpenses',money(s.spent));setText('expenseCount',s.ex.length+' transactions');
+ setText('mBalance',money(s.available));$('mBalance').className='metric '+(s.available<0?'red':'green');
+ setText('mSaved',money(s.saved));setText('savingNote','Monthly target: '+money(target));
+ setText('dashMonthlySaved',money(s.saved));setText('dashMonthlyTarget','of '+money(target));$('dashMonthlyProgress').style.width=pct(s.saved,target)+'%';
+ setText('dashLongSaved',money(long));setText('dashLongTarget','of '+money(lt));$('dashLongProgress').style.width=pct(long,lt)+'%';
+ const weeks=weeklyGroups(selectedMonth);$('weeklyBars').innerHTML=weeks.map((w,i)=>`<div class="bar-row"><span>${dateLabel(w.from).replace(/,\s*\d{4}/,'')}–${dateLabel(w.to).replace(/,\s*\d{4}/,'')}</span><div class="bar-track"><span style="width:${pct(w.total,Math.max(1,...weeks.map(z=>z.total)))}%"></span></div><strong>${money(w.total)}</strong></div>`).join('');
+ setText('weeklyTotal','Weekly totals are based on Monday–Sunday weeks, clipped to the selected month in this view.');
+ const recent=[...s.ex].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).slice(0,4);
+ $('recentExpenses').innerHTML=recent.length?recent.map(x=>`<div class="item"><div class="item-main"><div class="item-title">${escapeHTML(x.name)}</div><div class="item-meta">${escapeHTML(x.category)} · ${dateLabel(x.date)}</div></div><strong class="red">${money(x.amount)}</strong></div>`).join(''):'<div class="empty">No expenses recorded for this month.</div>';
+}
+function renderExpenses(){
+ const arr=expensesFor(selectedMonth).sort((a,b)=>b.date.localeCompare(a.date));
+ $('expenseList').innerHTML=arr.length?arr.map(expenseItem).join(''):'<div class="empty">Nothing recorded yet. Add your first expense above.</div>';
+ setText('expenseListTotal',money(sum(arr))+' total');setText('expenseFormTitle',$('expenseId').value?'Edit expense':'Add an expense');
+}
+function renderReports(){
+ const s=monthBalance(selectedMonth),weeks=weeklyGroups(selectedMonth),totalWeeks=Math.max(1,weeks.length),maxWeek=Math.max(0,...weeks.map(w=>w.total));
+ setText('reportMonthTotal',money(s.spent));setText('reportWeekAvg',money(s.spent/totalWeeks));setText('reportHighest',money(maxWeek));setText('reportCount',s.ex.length);
+ $('weeklyReport').innerHTML=weeks.map((w,i)=>`<div class="item"><div class="item-main"><div class="item-title">Week ${i+1} · ${fmtRange(w.from,w.to)}</div><div class="item-meta">${w.count} transactions · Monday to Sunday week</div></div><strong class="red">${money(w.total)}</strong></div>`).join('');
+ const cats={};s.ex.forEach(x=>cats[x.category]=(cats[x.category]||0)+num(x.amount));const entries=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+ $('categoryReport').innerHTML=entries.length?entries.map(([k,v])=>`<div class="bar-row"><span>${escapeHTML(k)}</span><div class="bar-track"><span style="width:${pct(v,s.spent)}%"></span></div><strong>${money(v)}</strong></div>`).join(''):'<div class="empty">No category data yet.</div>';
+ $('monthlyAccount').innerHTML=[
+  ['Opening balance',s.opening],['Income',s.income],['Expenses',-s.spent],['Savings transfers',-s.saved],['Closing available balance',s.available]
+ ].map(([k,v],i)=>`<div class="item"><span>${k}</span><strong class="${i===4?(v<0?'red':'green'):v<0?'red':''}">${i===2||i===3?'−'+money(Math.abs(v)):money(v)}</strong></div>`).join('');
+}
+function renderSavings(){
+ const s=monthBalance(selectedMonth),target=num(data.monthlyTargets[selectedMonth]),long=sum(data.savings),lt=num(data.longTarget);
+ setText('monthlySavedBig',money(s.saved));setText('monthlyTargetText','of '+money(target)+' saved in '+monthLabel(selectedMonth));
+ $('monthlySavingProgress').style.width=pct(s.saved,target)+'%';$('monthlyTarget').value=target||'';
+ setText('longSavedBig',money(long));setText('longTargetText','of '+money(lt)+' accumulated across all months');$('longSavingProgress').style.width=pct(long,lt)+'%';$('longTarget').value=lt||'';
+ const arr=savingsFor(selectedMonth).sort((a,b)=>b.date.localeCompare(a.date));
+ $('savingList').innerHTML=arr.length?arr.map(x=>`<div class="item"><div class="item-main"><div class="item-title">${escapeHTML(x.note||'Savings transfer')}</div><div class="item-meta">${dateLabel(x.date)}</div></div><div class="item-end"><strong class="green">${money(x.amount)}</strong><button class="btn danger" data-del-save="${x.id}" style="margin-top:5px">Delete</button></div></div>`).join(''):'<div class="empty">No savings transfers for this month.</div>';
+}
+function renderWishlist(){
+ const arr=data.wishlist;setText('wishTotal',arr.length+' items · '+money(sum(arr.filter(x=>x.status!=='bought')))+' still wanted');
+ $('wishList').innerHTML=arr.length?arr.map(x=>`<div class="item"><div class="item-main"><div class="item-title">${escapeHTML(x.name)}</div><div class="item-meta">${escapeHTML(x.priority)} priority · <span class="pill">${x.status==='bought'?'Purchased':'Want to buy'}</span></div></div><div class="item-end"><strong>${money(x.price)}</strong><div class="actions" style="justify-content:flex-end;margin-top:5px"><button class="btn" data-toggle-wish="${x.id}">${x.status==='bought'?'Mark wanted':'Mark bought'}</button><button class="btn" data-edit-wish="${x.id}">Edit</button><button class="btn danger" data-del-wish="${x.id}">Delete</button></div></div></div>`).join(''):'<div class="empty">Your wishlist is empty. Add something you are saving up for.</div>';
+}
+function renderSettings(){
+ $('defaultSalary').value=data.defaultSalary||'';$('trackingStartMonth').value=data.trackingStartMonth||monthNow();$('monthIncome').value=Object.hasOwn(data.monthlyIncome,selectedMonth)?data.monthlyIncome[selectedMonth]:'';$('incomeMonthLabel').textContent=monthLabel(selectedMonth);$('balanceMode').value=data.balanceMode;
+}
+function render(){ $('monthPicker').value=selectedMonth;renderDashboard();renderExpenses();renderReports();renderSavings();renderWishlist();renderSettings();}
+function resetExpenseForm(){ $('expenseForm').reset();$('expenseId').value='';$('expenseDate').value=today();$('expenseSubmit').textContent='Add expense';$('expenseCancel').classList.add('hidden');setText('expenseFormTitle','Add an expense');}
+$('monthPicker').value=selectedMonth;$('expenseDate').value=today();$('savingDate').value=today();
+$('monthPicker').addEventListener('change',e=>{if(e.target.value){selectedMonth=e.target.value;render()}});
+$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)show(b.dataset.view)});
+document.addEventListener('click',e=>{
+ const go=e.target.closest('[data-goto]');if(go)show(go.dataset.goto);
+ const ed=e.target.closest('[data-edit-exp]');if(ed){const x=data.expenses.find(z=>z.id===ed.dataset.editExp);if(x){$('expenseId').value=x.id;$('expenseAmount').value=x.amount;$('expenseDate').value=x.date;$('expenseName').value=x.name;$('expenseCategory').value=x.category;$('expenseSubmit').textContent='Save changes';$('expenseCancel').classList.remove('hidden');setText('expenseFormTitle','Edit expense');window.scrollTo({top:0,behavior:'smooth'})}}
+ const de=e.target.closest('[data-del-exp]');if(de&&confirm('Delete this expense?')){data.expenses=data.expenses.filter(x=>x.id!==de.dataset.delExp);persist();render()}
+ const ds=e.target.closest('[data-del-save]');if(ds&&confirm('Delete this savings transfer?')){data.savings=data.savings.filter(x=>x.id!==ds.dataset.delSave);persist();render()}
+ const ew=e.target.closest('[data-edit-wish]');if(ew){const x=data.wishlist.find(z=>z.id===ew.dataset.editWish);if(x){$('wishId').value=x.id;$('wishName').value=x.name;$('wishPrice').value=x.price;$('wishPriority').value=x.priority;$('wishStatus').value=x.status;$('wishSubmit').textContent='Save changes';$('wishCancel').classList.remove('hidden');setText('wishFormTitle','Edit wishlist item');window.scrollTo({top:0,behavior:'smooth'})}}
+ const dw=e.target.closest('[data-del-wish]');if(dw&&confirm('Delete this wishlist item?')){data.wishlist=data.wishlist.filter(x=>x.id!==dw.dataset.delWish);persist();render()}
+ const tw=e.target.closest('[data-toggle-wish]');if(tw){const x=data.wishlist.find(z=>z.id===tw.dataset.toggleWish);if(x)x.status=x.status==='bought'?'wanted':'bought';persist();render()}
+});
+$('expenseForm').addEventListener('submit',e=>{e.preventDefault();const id=$('expenseId').value,obj={id:id||uid(),amount:num($('expenseAmount').value),date:$('expenseDate').value,name:$('expenseName').value.trim(),category:$('expenseCategory').value};if(!obj.amount||!obj.date||!obj.name)return;if(id)data.expenses=data.expenses.map(x=>x.id===id?obj:x);else data.expenses.push(obj);persist();resetExpenseForm();render()});
+$('expenseCancel').addEventListener('click',resetExpenseForm);
+$('savingForm').addEventListener('submit',e=>{e.preventDefault();const obj={id:uid(),amount:num($('savingAmount').value),date:$('savingDate').value,note:$('savingNoteInput').value.trim()};if(!obj.amount||!obj.date)return;data.savings.push(obj);persist();$('savingForm').reset();$('savingDate').value=today();render()});
+$('monthlyTargetForm').addEventListener('submit',e=>{e.preventDefault();data.monthlyTargets[selectedMonth]=num($('monthlyTarget').value);persist();render()});
+$('longTargetForm').addEventListener('submit',e=>{e.preventDefault();data.longTarget=num($('longTarget').value);persist();render()});
+$('wishForm').addEventListener('submit',e=>{e.preventDefault();const id=$('wishId').value,obj={id:id||uid(),name:$('wishName').value.trim(),price:num($('wishPrice').value),priority:$('wishPriority').value,status:$('wishStatus').value};if(!obj.name)return;if(id)data.wishlist=data.wishlist.map(x=>x.id===id?obj:x);else data.wishlist.push(obj);persist();$('wishForm').reset();$('wishId').value='';$('wishSubmit').textContent='Add item';$('wishCancel').classList.add('hidden');setText('wishFormTitle','Add to wishlist');render()});
+$('wishCancel').addEventListener('click',()=>{$('wishForm').reset();$('wishId').value='';$('wishSubmit').textContent='Add item';$('wishCancel').classList.add('hidden');setText('wishFormTitle','Add to wishlist')});
+$('salaryForm').addEventListener('submit',e=>{e.preventDefault();data.defaultSalary=num($('defaultSalary').value);persist();render()});
+$('startMonthForm').addEventListener('submit',e=>{e.preventDefault();data.trackingStartMonth=$('trackingStartMonth').value;persist();render();alert('Tracking start month saved.')});
+$('incomeForm').addEventListener('submit',e=>{e.preventDefault();const v=$('monthIncome').value;if(v.trim()==='')delete data.monthlyIncome[selectedMonth];else data.monthlyIncome[selectedMonth]=num(v);persist();render()});
+$('clearIncome').addEventListener('click',()=>{delete data.monthlyIncome[selectedMonth];persist();render()});
+$('saveMode').addEventListener('click',()=>{data.balanceMode=$('balanceMode').value;persist();render();alert('Balance method saved.')});
+$('exportData').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='money-os-backup-'+today()+'.json';a.click();URL.revokeObjectURL(url)});
+$('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.expenses)||!Array.isArray(x.savings)||!Array.isArray(x.wishlist))throw Error();if(confirm('Importing will replace the current Money OS data. Continue?')){data={...blank(),...x};persist();render();alert('Backup imported.')}}catch{alert('That backup file could not be read.')}e.target.value=''});
+$('resetData').addEventListener('click',()=>{if(confirm('This permanently clears all Money OS data in this browser. Export a backup first if needed.')){data=blank();persist();render()}});
+render();
+})();
+</script>
+</body>
+</html>
